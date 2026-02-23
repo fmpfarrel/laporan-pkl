@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartNote - Kerjakan Quiz</title>
+
+    <!-- Favicon -->
+    <link rel="shortcut icon" href="{{ url_for('static', filename='assets/images/logo/favicon.png') }}">
+
+    <!-- 1. TAILWIND CSS & FONTS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Animation */
+        .animate-fade-in-up {
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Pulse Animation for Icon */
+        .pulse-soft {
+            animation: pulseSoft 2s infinite;
+        }
+        @keyframes pulseSoft {
+            0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.2); }
+            70% { box-shadow: 0 0 0 15px rgba(79, 70, 229, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+        }
+        
+        /* Shake Animation for Error */
+        .shake {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 text-gray-800 overflow-hidden">
+
+    <!-- Preloader -->
+    <div class="preloader fixed inset-0 bg-white z-[9999] flex items-center justify-center transition-opacity duration-300" id="preloader">
+        <div class="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+    </div>
+
+    <div class="flex h-screen overflow-hidden">
+
+        <!-- Mobile Sidebar Overlay -->
+        <div id="mobile-overlay" class="fixed inset-0 z-40 bg-black/50 lg:hidden hidden" onclick="toggleSidebar()"></div>
+
+        <!-- Sidebar -->
+        {% include 'components/sidebar.html' %}
+
+        <!-- WRAPPER KONTEN UTAMA -->
+        <div class="flex-1 flex flex-col h-screen overflow-hidden relative">
+
+            <!-- Top Navbar -->
+            <header class="h-20 bg-white/80 backdrop-blur-md border-b border-gray-100 flex items-center justify-between px-6 sticky top-0 z-30">
+                <div class="flex items-center gap-4 w-full">
+                    <button type="button" onclick="toggleSidebar()" class="lg:hidden p-2 text-gray-500 hover:bg-gray-100 rounded-lg transition-colors">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                    
+                    <h1 class="text-xl font-bold text-gray-800 hidden md:block">Kerjakan Quiz</h1>
+                </div>
+
+                <!-- Profile -->
+                <div class="flex items-center gap-4 flex-shrink-0">
+                    <div class="flex items-center gap-3">
+                        <div class="text-right hidden sm:block">
+                            <p class="text-sm font-bold text-gray-900">{{ session['username'] }}</p>
+                            <p class="text-xs text-gray-500 capitalize">{{ session.get('role', 'User') }}</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-indigo-100 border border-indigo-200 overflow-hidden">
+                             <img src="https://api.dicebear.com/7.x/avataaars/svg?seed={{ session['username'] }}" alt="User">
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Body -->
+            <div class="flex-1 overflow-y-auto p-6 lg:p-8">
+                <div class="max-w-3xl mx-auto animate-fade-in-up py-8">
+                    
+                    <!-- Main Card -->
+                    <div class="bg-white rounded-3xl shadow-xl shadow-indigo-100 border border-gray-100 overflow-hidden">
+                        
+                        <!-- Header with Gradient -->
+                        <div class="bg-gradient-to-br from-indigo-600 to-indigo-700 p-8 text-center relative overflow-hidden">
+                            <div class="absolute top-0 left-0 w-full h-full bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjIiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4xKSIvPjwvc3ZnPg==')] opacity-30"></div>
+                            
+                            <h2 class="text-2xl font-bold text-white mb-2 relative z-10">Mulai Mengerjakan Quiz</h2>
+                            <p class="text-indigo-100 text-sm relative z-10">Masukkan Kode Quiz dari gurumu untuk memulai</p>
+                        </div>
+
+                        <div class="p-8 md:p-12">
+                            <!-- Icon -->
+                            <div class="w-24 h-24 bg-indigo-50 rounded-full mx-auto mb-8 flex items-center justify-center pulse-soft text-indigo-600">
+                                <i data-lucide="zap" class="w-10 h-10"></i>
+                            </div>
+
+                            <!-- Form -->
+                            <form id="quizForm" class="max-w-md mx-auto space-y-6">
+                                
+                                <!-- Error Alert -->
+                                <div id="errorAlert" class="hidden bg-red-50 border border-red-100 text-red-600 px-4 py-3 rounded-xl text-sm flex items-center gap-2">
+                                    <i data-lucide="alert-circle" class="w-5 h-5 flex-shrink-0"></i>
+                                    <span id="errorMessage">Kode Quiz tidak valid.</span>
+                                </div>
+
+                                <!-- Input -->
+                                <div class="relative group">
+                                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400 group-focus-within:text-indigo-600 transition-colors">
+                                        <i data-lucide="hash" class="w-5 h-5"></i>
+                                    </div>
+                                    <input type="text" id="quizId" name="quizId" 
+                                        class="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-200 text-gray-900 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all placeholder-gray-400 text-lg font-medium tracking-wide text-center" 
+                                        placeholder="Masukkan ID Quiz" autocomplete="off" required>
+                                </div>
+
+                                <!-- Button -->
+                                <button type="submit" id="submitBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-indigo-200 transition-all transform active:scale-95 flex items-center justify-center gap-2">
+                                    <span>Mulai Mengerjakan</span>
+                                    <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                                </button>
+                            </form>
+
+                            <!-- Info Section -->
+                            <div class="mt-12 pt-8 border-t border-gray-100">
+                                <h6 class="text-center text-xs font-bold text-gray-400 uppercase tracking-wider mb-6">Informasi Penting</h6>
+                                
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <!-- Info 1 -->
+                                    <div class="flex items-start gap-3 p-4 rounded-xl bg-gray-50 border border-gray-100">
+                                        <div class="p-2 bg-white rounded-lg text-amber-500 shadow-sm">
+                                            <i data-lucide="clock" class="w-5 h-5"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="font-bold text-gray-800 text-sm">Batas Waktu</h6>
+                                            <p class="text-xs text-gray-500 mt-1">Perhatikan timer saat mengerjakan soal.</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Info 2 -->
+                                    <div class="flex items-start gap-3 p-4 rounded-xl bg-gray-50 border border-gray-100">
+                                        <div class="p-2 bg-white rounded-lg text-emerald-500 shadow-sm">
+                                            <i data-lucide="save" class="w-5 h-5"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="font-bold text-gray-800 text-sm">Simpan Otomatis</h6>
+                                            <p class="text-xs text-gray-500 mt-1">Jawaban tersimpan otomatis saat dipilih.</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Info 3 -->
+                                    <div class="flex items-start gap-3 p-4 rounded-xl bg-gray-50 border border-gray-100">
+                                        <div class="p-2 bg-white rounded-lg text-rose-500 shadow-sm">
+                                            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="font-bold text-gray-800 text-sm">Jangan Keluar</h6>
+                                            <p class="text-xs text-gray-500 mt-1">Dilarang berpindah tab atau keluar halaman.</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Info 4 -->
+                                    <div class="flex items-start gap-3 p-4 rounded-xl bg-gray-50 border border-gray-100">
+                                        <div class="p-2 bg-white rounded-lg text-blue-500 shadow-sm">
+                                            <i data-lucide="brain-circuit" class="w-5 h-5"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="font-bold text-gray-800 text-sm">Fokus</h6>
+                                            <p class="text-xs text-gray-500 mt-1">Kerjakan dengan jujur dan teliti.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Footer -->
+                    <footer class="mt-8 text-center text-sm text-gray-400">
+                        <p>&copy; Copyright SmartNote 2025, All Right Reserved</p>
+                    </footer>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script>
+        // Hide Preloader
+        window.addEventListener('load', function() {
+            const preloader = document.getElementById('preloader');
+            if(preloader){
+                preloader.style.opacity = '0';
+                setTimeout(() => { preloader.style.display = 'none'; }, 300);
+            }
+        });
+
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Toggle Sidebar Logic
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobile-overlay');
+            if(sidebar.classList.contains('-translate-x-full')) {
+                sidebar.classList.remove('-translate-x-full');
+                sidebar.classList.add('translate-x-0');
+                overlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                sidebar.classList.remove('translate-x-0');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        // Logic Form Quiz
+        document.addEventListener('DOMContentLoaded', function() {
+            const quizForm = document.getElementById('quizForm');
+            const quizIdInput = document.getElementById('quizId');
+            const errorAlert = document.getElementById('errorAlert');
+            const errorMessage = document.getElementById('errorMessage');
+            const submitBtn = document.getElementById('submitBtn');
+            const originalBtnContent = submitBtn.innerHTML;
+
+            // Auto focus input
+            setTimeout(() => quizIdInput.focus(), 500);
+
+            // Hide error on typing
+            quizIdInput.addEventListener('input', function() {
+                errorAlert.classList.add('hidden');
+                quizIdInput.classList.remove('border-red-300', 'focus:border-red-500', 'focus:ring-red-500/20');
+                quizIdInput.classList.add('border-gray-200', 'focus:border-indigo-500', 'focus:ring-indigo-500/20');
+            });
+
+            quizForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const quizId = quizIdInput.value.trim();
+                
+                // Validation
+                if (!quizId) {
+                    showError('ID Quiz tidak boleh kosong');
+                    return;
+                }
+                
+                // Regex: Allow alphanumeric and dashes only
+                if (!/^[A-Za-z0-9\-]+$/.test(quizId)) {
+                    showError('Format ID Quiz tidak valid (hanya huruf, angka, dan tanda hubung)');
+                    return;
+                }
+
+                // Loading State
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = `
+                    <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Memproses...
+                `;
+                
+                // Simulate API Check (Replace with actual fetch if needed)
+                setTimeout(() => {
+                    // Redirect to quiz page
+                    window.location.href = `/quiz/${quizId}`;
+                    
+                    // Reset button (just in case redirection is slow/cancelled)
+                    setTimeout(() => {
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = originalBtnContent;
+                    }, 2000);
+                }, 800);
+            });
+
+            function showError(msg) {
+                errorMessage.textContent = msg;
+                errorAlert.classList.remove('hidden');
+                
+                // Add error styles to input
+                quizIdInput.classList.remove('border-gray-200', 'focus:border-indigo-500', 'focus:ring-indigo-500/20');
+                quizIdInput.classList.add('border-red-300', 'focus:border-red-500', 'focus:ring-red-500/20', 'shake');
+                
+                // Remove shake animation class after it plays
+                setTimeout(() => {
+                    quizIdInput.classList.remove('shake');
+                }, 500);
+                
+                quizIdInput.focus();
+            }
+        });
+    </script>
+</body>
+</html>
